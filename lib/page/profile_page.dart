@@ -22,7 +22,7 @@ class ProfilePage extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              // Header + avatar
+              // Header + avatar tetap sama
               Container(
                 decoration: const BoxDecoration(
                   image: DecorationImage(
@@ -35,9 +35,9 @@ class ProfilePage extends StatelessWidget {
                 child: SizedBox(
                   width: double.infinity,
                   height: 200,
-                  child: Align(
-                    alignment: const Alignment(0.0, 2.5),
-                    child: const CircleAvatar(
+                  child: const Align(
+                    alignment: Alignment(0.0, 2.5),
+                    child: CircleAvatar(
                       backgroundImage: NetworkImage(
                         'https://images.unsplash.com/photo-1725653811863-8ca1776e126a?...',
                       ),
@@ -46,72 +46,81 @@ class ProfilePage extends StatelessWidget {
                   ),
                 ),
               ),
-
               const SizedBox(height: 60),
+
+              // Nama, pekerjaan, lalu tombol detail di bawahnya
               Text(
                 nama ?? "Belum ada nama",
                 style: const TextStyle(fontSize: 25, color: Colors.blueGrey),
               ),
               const SizedBox(height: 10),
               Text(
-                tempatTinggal ?? "Belum ada tempat tinggal",
-                style: const TextStyle(fontSize: 18, color: Colors.black45),
-              ),
-              const SizedBox(height: 10),
-              Text(
                 pekerjaan ?? "Belum ada pekerjaan",
                 style: const TextStyle(fontSize: 15, color: Colors.black45),
               ),
-              const SizedBox(height: 10),
-              Text(
-                bio ?? "Belum ada bio",
-                style: const TextStyle(fontSize: 15, color: Colors.black45),
+              const SizedBox(height: 15),
+              ElevatedButton(
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) {
+                      return AlertDialog(
+                        title: const Text("Detail Profil"),
+                        content: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text("Nama: ${nama ?? '-'}"),
+                            Text("Tempat Tinggal: ${tempatTinggal ?? '-'}"),
+                            Text("Pekerjaan: ${pekerjaan ?? '-'}"),
+                            Text("Bio: ${bio ?? '-'}"),
+                          ],
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text("Tutup"),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                },
+                child: const Text("Detail selengkapnya"),
               ),
 
               const SizedBox(height: 20),
 
-              // Statistik Card
+              // Statistik card tetap sama
               Card(
-                margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                elevation: 5,
                 child: Padding(
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(20.0),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          children: const [
-                            Text(
-                              "Project",
+                    children: const [
+                      Column(
+                        children: [
+                          Text("Projects",
                               style: TextStyle(
-                                  color: Colors.blueAccent, fontSize: 20),
-                            ),
-                            SizedBox(height: 7),
-                            Text(
-                              "16",
+                                  color: Colors.blueGrey, fontSize: 22.0)),
+                          SizedBox(height: 7),
+                          Text("15",
                               style: TextStyle(
-                                  color: Colors.black, fontSize: 20),
-                            ),
-                          ],
-                        ),
+                                  color: Colors.black45, fontSize: 20.0)),
+                        ],
                       ),
-                      Expanded(
-                        child: Column(
-                          children: const [
-                            Text(
-                              "Followers",
+                      Column(
+                        children: [
+                          Text("Followers",
                               style: TextStyle(
-                                  color: Colors.blueAccent, fontSize: 20),
-                            ),
-                            SizedBox(height: 7),
-                            Text(
-                              "67,000",
+                                  color: Colors.blueGrey, fontSize: 22.0)),
+                          SizedBox(height: 7),
+                          Text("2000",
                               style: TextStyle(
-                                  color: Colors.black, fontSize: 20),
-                            ),
-                            SizedBox(height: 50),
-                          ],
-                        ),
+                                  color: Colors.black45, fontSize: 20.0)),
+                        ],
                       ),
                     ],
                   ),
