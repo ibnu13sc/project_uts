@@ -1,133 +1,245 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
-class ProfilePage extends StatelessWidget {
-  final String? nama;
-  final String? tempatTinggal;
-  final String? pekerjaan;
-  final String? bio;
-
-  const ProfilePage({
-    super.key,
-    this.nama,
-    this.tempatTinggal,
-    this.pekerjaan,
-    this.bio,
-  });
+class ProfilePage extends StatefulWidget {
+  const ProfilePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              // Header + avatar tetap sama
-              Container(
-                decoration: const BoxDecoration(
-                  image: DecorationImage(
-                    image: NetworkImage(
-                      'https://images.unsplash.com/photo-1504805572947-34fad45aed93?...',
-                    ),
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 200,
-                  child: const Align(
-                    alignment: Alignment(0.0, 2.5),
-                    child: CircleAvatar(
-                      backgroundImage: NetworkImage(
-                        'https://images.unsplash.com/photo-1725653811863-8ca1776e126a?...',
-                      ),
-                      radius: 60.0,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 60),
+  State<ProfilePage> createState() => _ProfilePageState();
+}
 
-              // Nama, pekerjaan, lalu tombol detail di bawahnya
-              Text(
-                nama ?? "Belum ada nama",
-                style: const TextStyle(fontSize: 25, color: Colors.blueGrey),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                pekerjaan ?? "Belum ada pekerjaan",
-                style: const TextStyle(fontSize: 15, color: Colors.black45),
-              ),
-              const SizedBox(height: 15),
-              ElevatedButton(
-                onPressed: () {
-                  showDialog(
-                    context: context,
-                    builder: (context) {
-                      return AlertDialog(
-                        title: const Text("Detail Profil"),
-                        content: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text("Nama: ${nama ?? '-'}"),
-                            Text("Tempat Tinggal: ${tempatTinggal ?? '-'}"),
-                            Text("Pekerjaan: ${pekerjaan ?? '-'}"),
-                            Text("Bio: ${bio ?? '-'}"),
-                          ],
+class _ProfilePageState extends State<ProfilePage> {
+  String nama = "Nama Kalian";
+  String nim = "231234567";
+  String kelas = "IF-A";
+
+  Uint8List? profileImage;
+
+  final ImagePicker picker = ImagePicker();
+
+  final TextEditingController namaController = TextEditingController();
+  final TextEditingController nimController = TextEditingController();
+  final TextEditingController kelasController = TextEditingController();
+
+  Future<void> pickProfileImage() async {
+    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+
+    if (image != null) {
+      final bytes = await image.readAsBytes();
+
+      setState(() {
+        profileImage = bytes;
+      });
+    }
+  }
+
+  void editProfile() {
+    namaController.text = nama;
+    nimController.text = nim;
+    kelasController.text = kelas;
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text("Edit Profile"),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GestureDetector(
+                  onTap: pickProfileImage,
+                  child: Stack(
+                    alignment: Alignment.bottomRight,
+                    children: [
+                      CircleAvatar(
+                        radius: 45,
+                        backgroundColor: Colors.deepPurple.shade100,
+                        backgroundImage:
+                            profileImage != null
+                                ? MemoryImage(profileImage!)
+                                : null,
+                        child:
+                            profileImage == null
+                                ? const Icon(
+                                  Icons.person,
+                                  size: 45,
+                                  color: Colors.white,
+                                )
+                                : null,
+                      ),
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: Colors.deepPurple,
+                          borderRadius: BorderRadius.circular(30),
                         ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(context),
-                            child: const Text("Tutup"),
-                          ),
-                        ],
-                      );
-                    },
-                  );
-                },
-                child: const Text("Detail selengkapnya"),
-              ),
-
-              const SizedBox(height: 20),
-
-              // Statistik card tetap sama
-              Card(
-                margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                elevation: 5,
-                child: Padding(
-                  padding: const EdgeInsets.all(20.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: const [
-                      Column(
-                        children: [
-                          Text("Projects",
-                              style: TextStyle(
-                                  color: Colors.blueGrey, fontSize: 22.0)),
-                          SizedBox(height: 7),
-                          Text("15",
-                              style: TextStyle(
-                                  color: Colors.black45, fontSize: 20.0)),
-                        ],
-                      ),
-                      Column(
-                        children: [
-                          Text("Followers",
-                              style: TextStyle(
-                                  color: Colors.blueGrey, fontSize: 22.0)),
-                          SizedBox(height: 7),
-                          Text("2000",
-                              style: TextStyle(
-                                  color: Colors.black45, fontSize: 20.0)),
-                        ],
+                        child: const Icon(
+                          Icons.camera_alt,
+                          color: Colors.white,
+                          size: 18,
+                        ),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 20),
+                TextField(
+                  controller: namaController,
+                  decoration: const InputDecoration(labelText: "Nama"),
+                ),
+                TextField(
+                  controller: nimController,
+                  decoration: const InputDecoration(labelText: "NIM"),
+                ),
+                TextField(
+                  controller: kelasController,
+                  decoration: const InputDecoration(labelText: "Kelas"),
+                ),
+              ],
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Batal"),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  nama = namaController.text;
+                  nim = nimController.text;
+                  kelas = kelasController.text;
+                });
+                Navigator.pop(context);
+              },
+              child: const Text("Simpan"),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.grey.shade100,
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  height: 220,
+                  width: double.infinity,
+                  decoration: const BoxDecoration(
+                    image: DecorationImage(
+                      image: NetworkImage(
+                        'https://images.unsplash.com/photo-1506744038136-46273834b3fb',
+                      ),
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  bottom: -50,
+                  child: GestureDetector(
+                    onTap: pickProfileImage,
+                    child: CircleAvatar(
+                      radius: 55,
+                      backgroundColor: Colors.white,
+                      child: CircleAvatar(
+                        radius: 50,
+                        backgroundColor: Colors.deepPurple.shade100,
+                        backgroundImage:
+                            profileImage != null
+                                ? MemoryImage(profileImage!)
+                                : null,
+                        child:
+                            profileImage == null
+                                ? const Icon(
+                                  Icons.person,
+                                  size: 50,
+                                  color: Colors.white,
+                                )
+                                : null,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 70),
+            Text(
+              nama,
+              style: const TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              "NIM : $nim",
+              style: const TextStyle(fontSize: 18, color: Colors.grey),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              "Kelas : $kelas",
+              style: const TextStyle(fontSize: 18, color: Colors.grey),
+            ),
+            const SizedBox(height: 25),
+            Card(
+              margin: const EdgeInsets.symmetric(horizontal: 20),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 25),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    Column(
+                      children: [
+                        Text(
+                          "Project",
+                          style: TextStyle(
+                            color: Colors.blue,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 8),
+                        Text("16"),
+                      ],
+                    ),
+                    Column(
+                      children: [
+                        Text(
+                          "Followers",
+                          style: TextStyle(
+                            color: Colors.blue,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 8),
+                        Text("2308"),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 30),
+            ElevatedButton.icon(
+              onPressed: editProfile,
+              icon: const Icon(Icons.edit),
+              label: const Text("Edit Profile"),
+            ),
+          ],
         ),
       ),
     );
